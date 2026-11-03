@@ -556,9 +556,18 @@
     el.querySelectorAll("[data-count]").forEach(animateCount);
   }
 
+  function isNearViewport(el) {
+    var rect = el.getBoundingClientRect();
+    return rect.top < window.innerHeight * 0.92 && rect.bottom > 0;
+  }
+
   if (reduceMotion) {
     revealItems.forEach(showReveal);
   } else if ("IntersectionObserver" in window) {
+    revealItems.forEach(function (el) {
+      if (isNearViewport(el)) showReveal(el);
+    });
+
     const observer = new IntersectionObserver(
       function (entries) {
         entries.forEach(function (entry) {
@@ -571,11 +580,13 @@
     );
 
     revealItems.forEach(function (el) {
-      observer.observe(el);
+      if (!el.classList.contains("is-visible")) observer.observe(el);
     });
   } else {
     revealItems.forEach(showReveal);
   }
+
+  document.documentElement.classList.add("reveals-armed");
 
   /* ---------------------------------------------
      Studies filter

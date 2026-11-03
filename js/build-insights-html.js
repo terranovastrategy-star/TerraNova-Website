@@ -37,6 +37,7 @@ function esc(value) {
 function typeLabel(item) {
   if (item.articleType === "case") return "Case";
   if (item.articleType === "perspective") return "Perspective";
+  if (item.articleType === "study") return "Study";
   return "Insight";
 }
 
@@ -53,6 +54,10 @@ function formatDate(iso) {
 function paragraphs(value) {
   if (!value) return [];
   return Array.isArray(value) ? value.filter(Boolean) : [value];
+}
+
+function rich(text) {
+  return esc(text).replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2">$1</a>');
 }
 
 function prefix(rootPrefix, src) {
@@ -91,7 +96,7 @@ function figure(image, rootPrefix, extra) {
 
 function prose(section, rootPrefix) {
   const title = section.title ? `<h2 class="ed-section__title">${esc(section.title)}</h2>` : "";
-  const text = paragraphs(section.text).map((p) => `<p>${esc(p)}</p>`).join("");
+  const text = paragraphs(section.text).map((p) => `<p>${rich(p)}</p>`).join("");
   let link = "";
   if (section.link && section.link.href) {
     link = `<p class="ed-quiet-link"><a class="ed-text-link" href="${esc(prefix(rootPrefix, section.link.href))}">${esc(section.link.label || "Read more")} ${ARROW}</a></p>`;
@@ -117,7 +122,7 @@ function sectionHtml(section, rootPrefix) {
 function view(block, className) {
   if (!block || (!block.text && !block.title)) return "";
   const title = block.title ? `<h2>${esc(block.title)}</h2>` : "";
-  const text = paragraphs(block.text).map((p) => `<p>${esc(p)}</p>`).join("");
+  const text = paragraphs(block.text).map((p) => `<p>${rich(p)}</p>`).join("");
   return `<section class="ed-view ${className}">${title}${text}</section>`;
 }
 
@@ -133,7 +138,7 @@ function articleBody(article, rootPrefix) {
     .slice(0, 3);
   const service = article.relatedService && services[article.relatedService.id];
   const meta = [formatDate(article.date), article.readingTime ? article.readingTime + " min read" : ""].filter(Boolean).join(" · ");
-  const intro = paragraphs(article.intro).map((p) => `<p>${esc(p)}</p>`).join("");
+  const intro = paragraphs(article.intro).map((p) => `<p>${rich(p)}</p>`).join("");
   const author = article.articleType === "perspective" && article.author && article.author.name
     ? `<aside class="ed-author"><p class="ed-author__name">${esc(article.author.name)}</p>${article.author.role ? `<p class="ed-author__role">${esc(article.author.role)}</p>` : ""}</aside>`
     : "";

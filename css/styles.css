@@ -164,14 +164,19 @@ button {
   display: none !important;
 }
 
-/* Scroll reveals */
+/* Scroll reveals — stay visible until JS arms, so deferred CSS cannot blank the first paint */
 .reveal,
 .reveal-clip,
 .section-feature {
-  opacity: 0;
-  transform: translateY(24px);
   transition: opacity var(--motion-reveal) var(--ease-out),
     transform var(--motion-reveal) var(--ease-out);
+}
+
+html.reveals-armed .reveal:not(.is-visible),
+html.reveals-armed .reveal-clip:not(.is-visible),
+html.reveals-armed .section-feature:not(.is-visible) {
+  opacity: 0;
+  transform: translateY(24px);
 }
 
 .reveal.is-visible,
@@ -500,9 +505,10 @@ body:has(.hero) .site-header:not(.is-scrolled):not(.is-nav-open) .logo__img--lig
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, rgba(32, 34, 32, 0.48) 0%, transparent 22%),
-    linear-gradient(90deg, rgba(32, 34, 32, 0.84) 0%, rgba(32, 34, 32, 0.54) 52%, rgba(32, 34, 32, 0.14) 100%),
-    linear-gradient(0deg, rgba(32, 34, 32, 0.72) 0%, transparent 58%);
+    linear-gradient(180deg, rgba(32, 34, 32, 0.32) 0%, transparent 22%),
+    linear-gradient(90deg, rgba(32, 34, 32, 0.62) 0%, rgba(32, 34, 32, 0.28) 46%, transparent 72%);
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 11rem), transparent calc(100% - 1.5rem));
+  mask-image: linear-gradient(180deg, #000 calc(100% - 11rem), transparent calc(100% - 1.5rem));
   pointer-events: none;
 }
 
@@ -515,7 +521,6 @@ body:has(.hero) .site-header:not(.is-scrolled):not(.is-nav-open) .logo__img--lig
   padding-top: clamp(6rem, 12vw, 10rem);
   padding-bottom: calc(12rem + 1.75rem);
   color: var(--color-white);
-  animation: hero-enter var(--motion-reveal) var(--ease-out) 0.04s both;
 }
 
 .hero__eyebrow {
@@ -621,7 +626,7 @@ body:has(.hero) .site-header:not(.is-scrolled):not(.is-nav-open) .logo__img--lig
   height: 100%;
   object-fit: cover;
   object-position: center 44%;
-  filter: saturate(0.82) contrast(1.06);
+  filter: saturate(0.72) contrast(1.04);
   -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 9rem), transparent 100%);
   mask-image: linear-gradient(180deg, #000 calc(100% - 9rem), transparent 100%);
   transition: transform var(--motion-hover) var(--ease-out);
@@ -3136,8 +3141,8 @@ body:has(.hero) .site-header:not(.is-scrolled):not(.is-nav-open) .logo__img--lig
 
   .hero__shade {
     background:
-      linear-gradient(180deg, rgba(32, 34, 32, 0.5) 0%, transparent 24%),
-      linear-gradient(0deg, rgba(32, 34, 32, 0.88) 0%, rgba(32, 34, 32, 0.32) 100%);
+      linear-gradient(180deg, rgba(32, 34, 32, 0.32) 0%, transparent 22%),
+      linear-gradient(90deg, rgba(32, 34, 32, 0.62) 0%, rgba(32, 34, 32, 0.28) 46%, transparent 72%);
   }
 
   .hero__content h1 {
@@ -3257,18 +3262,9 @@ body:has(.hero) .site-header:not(.is-scrolled):not(.is-nav-open) .logo__img--lig
   outline-offset: 3px;
 }
 
-/* Page enter / leave */
-body {
-  animation: page-in 0.35s var(--ease-out) both;
-}
-
-@keyframes page-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
+/* Page leave only. A page-enter opacity animation would restart when the
+   deferred stylesheet applies and briefly blank the first paint. */
 body.is-leaving {
-  animation: none;
   opacity: 0;
   transition: opacity 0.3s var(--ease-std);
 }

@@ -313,6 +313,7 @@
     var type = item && item.articleType;
     if (type === "case") return "Case";
     if (type === "perspective") return "Perspective";
+    if (type === "study") return "Study";
     return "Insight";
   }
 
@@ -759,11 +760,30 @@
     return [value];
   }
 
+  function appendRichText(node, text) {
+    var re = /\[([^\]]+)\]\((https?:[^)\s]+)\)/g;
+    var last = 0;
+    var match;
+    while ((match = re.exec(text))) {
+      if (match.index > last) {
+        node.appendChild(document.createTextNode(text.slice(last, match.index)));
+      }
+      var a = document.createElement("a");
+      a.href = match[2];
+      a.textContent = match[1];
+      node.appendChild(a);
+      last = match.index + match[0].length;
+    }
+    if (last < text.length) {
+      node.appendChild(document.createTextNode(text.slice(last)));
+    }
+  }
+
   function appendParagraphs(parent, value, className) {
     asParagraphs(value).forEach(function (text) {
       var p = document.createElement("p");
       if (className) p.className = className;
-      p.textContent = text;
+      appendRichText(p, text);
       parent.appendChild(p);
     });
   }
