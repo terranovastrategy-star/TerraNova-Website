@@ -53,6 +53,13 @@ export function h(tag, props, ...children) {
   return el;
 }
 
+/** Like el.replaceChildren(), but skips null/false and flattens arrays the way h() does. */
+export function fill(el, ...children) {
+  el.replaceChildren();
+  append(el, children);
+  return el;
+}
+
 function append(el, children) {
   for (const child of children) {
     if (child === null || child === undefined || child === false) continue;

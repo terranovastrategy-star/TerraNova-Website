@@ -1,5 +1,5 @@
 import { api } from "./api.js";
-import { h, btn, icon, modal, toast } from "./dom.js";
+import { h, fill, btn, icon, modal, toast } from "./dom.js";
 
 /** "Go live": review the files publishing changed, then commit and push to GitHub (Cloudflare deploys). */
 export async function openGoLive(onDone) {
@@ -26,7 +26,7 @@ export async function openGoLive(onDone) {
     const nothing = !status.publishable.length && !status.unpushed.length;
     goBtn.disabled = nothing || !status.upstream;
     goBtn.lastChild.textContent = status.publishable.length ? "Commit and push" : "Push";
-    body.replaceChildren(
+    fill(body,
       !status.upstream ? h("div", { class: "banner banner--error" }, icon("alert"), "This branch (" + status.branch + ") has no GitHub upstream to push to.") : null,
       nothing ? h("div", { class: "banner" }, icon("info"), "Everything is already live. Publish an insight first, then come back here.") : null,
       status.publishable.length ? [

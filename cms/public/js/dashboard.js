@@ -1,7 +1,7 @@
 import { api } from "./api.js";
 import { session } from "./app.js";
 import {
-  h, btn, icon, toast, confirmDialog, statusBadge, relativeTime, formatDate, formatDateTime,
+  h, fill, btn, icon, toast, confirmDialog, statusBadge, relativeTime, formatDate, formatDateTime,
   TYPE_LABEL, CATEGORY_LABEL, assetUrl,
 } from "./dom.js";
 
@@ -23,7 +23,7 @@ export async function renderDashboard(main) {
     onChange: (event) => { filters[key] = event.target.value; render(); },
   }, options.map(([value, label]) => h("option", { value, selected: filters[key] === value }, label)));
 
-  main.append(
+  fill(main,
     meta.drift ? h("div", { class: "banner" }, icon("alert"), h("div", null,
       h("strong", null, "js/insights-data.js was edited outside the CMS. "),
       "Those edits will be overwritten on the next publish. To bring them into the CMS instead, stop the CMS and run ",
@@ -59,7 +59,7 @@ export async function renderDashboard(main) {
   function render() {
     const counts = { published: 0, changed: 0, draft: 0 };
     insights.forEach((item) => { counts[item.status] += 1; });
-    stats.replaceChildren(
+    fill(stats,
       h("span", null, h("strong", null, String(insights.length)), " insights"),
       h("span", null, h("strong", null, String(counts.published + counts.changed)), " live"),
       counts.changed ? h("span", null, h("strong", null, String(counts.changed)), " with unpublished changes") : null,

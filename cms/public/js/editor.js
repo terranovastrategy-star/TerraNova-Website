@@ -1,7 +1,7 @@
 import { api } from "./api.js";
 import { session } from "./app.js";
 import {
-  h, btn, icon, toast, modal, confirmDialog, menu, statusBadge, debounce, slugify,
+  h, fill, btn, icon, toast, modal, confirmDialog, menu, statusBadge, debounce, slugify,
   TYPE_LABEL, CATEGORY_LABEL, formatDate,
 } from "./dom.js";
 import { field, textInput, selectInput, checkbox, rangeInput, tagInput } from "./fields.js";
@@ -70,6 +70,7 @@ export async function renderEditor(app, id) {
   let previewMode = "article";
   let device = "desktop";
   let pendingSelector = null;
+  const refreshPreviewSoon = debounce(() => reloadPreview(), 250);
 
   const ctx = {
     id,
@@ -422,8 +423,6 @@ export async function renderEditor(app, id) {
     frame.src = previewUrl(false) + "?t=" + Date.now();
   }
 
-  const refreshPreviewSoon = debounce(reloadPreview, 250);
-
   function layoutFrame() {
     const width = stage.clientWidth;
     const height = stage.clientHeight;
@@ -482,7 +481,7 @@ export async function renderEditor(app, id) {
       if (el.tagName === "DETAILS") el.open = true;
       if (el.classList.contains("is-collapsed")) el.classList.remove("is-collapsed");
     }
-    target.scrollIntoView({ behavior: "smooth", block: "center" });
+    target.scrollIntoView({ block: "center" });
     target.classList.remove("is-flagged");
     void target.offsetWidth;
     target.classList.add("is-flagged");
@@ -518,7 +517,7 @@ export async function renderEditor(app, id) {
     paint(result);
 
     function paint(res) {
-      body.replaceChildren(
+      fill(body,
         res.errors.length ? [h("div", { class: "section-label", style: { marginTop: "0" } }, "Must fix before publishing"), issueList(res.errors, "error", m.close)] : null,
         res.warnings.length ? [h("div", { class: "section-label", style: res.errors.length ? null : { marginTop: "0" } }, "Worth checking"), issueList(res.warnings, "warning", m.close)] : null,
         res.ok ? h("p", null,
