@@ -184,7 +184,7 @@
     var mount = document.querySelector("[data-include='footer']");
     if (!mount) return;
 
-    fetch(withRoot("includes/footer.html?v=12"))
+    fetch(withRoot("includes/footer.html?v=13"))
       .then(function (response) {
         if (!response.ok) throw new Error("Footer include failed");
         return response.text();

@@ -52,7 +52,7 @@ window.PS_STUDIES = [
     caption: "Flood exposure",
     excerpt: "Why standard flood layers often fail to reveal operational consequences for facilities and supply chains.",
     image: {
-      src: "assets/images/territorial-disruption.jpg",
+      src: "assets/images/opt/territorial-disruption.webp",
       alt: "Settlement and river valley severely affected by a destructive debris flow",
     },
     url: "studies/flood-exposure.html",
@@ -95,7 +95,7 @@ window.PS_STUDIES = [
     caption: "Facility relocation",
     excerpt: "Decision criteria for abandoning, rebuilding or relocating assets after territorial disruption.",
     image: {
-      src: "assets/images/Territorial%20reconstruction.jpeg",
+      src: "assets/images/opt/Territorial%20reconstruction.webp",
       alt: "Damaged rail corridor under repair after a landslide, with heavy machinery on site",
     },
   },
@@ -109,7 +109,7 @@ window.PS_STUDIES = [
     caption: "Recovery phasing",
     excerpt: "Sequencing territorial recovery when constraints, dependencies and political urgency all compete.",
     image: {
-      src: "assets/images/Analytical%20Team%20on%20the%20ground.jpg",
+      src: "assets/images/opt/Analytical%20Team%20on%20the%20ground.webp",
       alt: "Analytical team assessing conditions on the ground after disruption",
     },
   },

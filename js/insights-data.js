@@ -47,7 +47,7 @@ window.PS_INSIGHTS = [
     readingTime: 3,
     author: { name: "Terranova Strategy", role: "Territorial strategy" },
     heroImage: {
-      src: "assets/images/Lonza_mit_Baustelle_in_Visp.jpg",
+      src: "assets/images/opt/Lonza_mit_Baustelle_in_Visp.webp",
       alt: "Industrial plant on a valley floor beside the road, railway and river it depends on to operate",
       caption: "The plot can be dry while the road, the rail and the power line it runs on are not.",
     },
@@ -89,7 +89,7 @@ window.PS_INSIGHTS = [
           "The map below shows the pattern: a safe plot ringed by two critical dependencies that are anything but. This is the risk a perimeter-based review never sees — and the research on interdependent infrastructure, from Rinaldi and colleagues onward, shows that these cascading failures are the normal case, not the exception.",
         ],
         image: {
-          src: "assets/graphics/territorial-dependencies-map.png",
+          src: "assets/graphics/opt/territorial-dependencies-map.webp",
           alt: "Dependency diagram: a low-flood-exposure facility ringed by access road and electricity marked as high-exposure single points of failure",
           caption: "Each dependency is scored on operational vulnerability, not the hazard map. The access road and the power supply are the single points of failure that stop the plant the plot survives.",
         },
@@ -122,7 +122,7 @@ window.PS_INSIGHTS = [
     readingTime: 5,
     author: { name: "Terranova Strategy", role: "Territorial strategy" },
     heroImage: {
-      src: "assets/images/oberwallis-header-01.webp",
+      src: "assets/images/opt/oberwallis-header-01.webp",
       alt: "High-voltage transmission towers crossing a forested Alpine valley in Upper Valais",
       caption: "Valais produces about a fifth of Switzerland’s energy. The grid runs through the same valley the next magnitude 6 will shake.",
     },
@@ -159,7 +159,7 @@ window.PS_INSIGHTS = [
           "Meaning that even if the facility is earthquake-resistant to a magnitude of 6 or more, other events related to the shaking can make them fail. In some cases even the flash flooding caused by a temporary debris dam in the nearby river has been considered. The study identified 18 facilities possibly affected by these cascading events, including hydropower and biogas production facilities together with multiple substations.",
         ],
         image: {
-          src: "assets/graphics/Valais%20earthquake%20Energy%20impact.png",
+          src: "assets/graphics/opt/Valais%20earthquake%20Energy%20impact.webp",
           alt: "Map of Valais showing energy facilities, substations and transmission lines exposed to earthquake and cascading landslide risk",
           caption: "Eighteen energy facilities in Valais sit in the path of cascading earthquake effects — hydropower, biogas and substations on the same slopes and valley floor.",
         },
@@ -210,7 +210,7 @@ window.PS_INSIGHTS = [
     readingTime: 4,
     author: { name: "Terranova Strategy", role: "Territorial strategy" },
     heroImage: {
-      src: "assets/images/Supply%20Chain%20Management.jpeg",
+      src: "assets/images/opt/Supply%20Chain%20Management.webp",
       alt: "Aerial view of a container terminal at sunset, with stacked boxes and ship berths",
       caption: "A supply chain is sites, warehouses, corridors and suppliers. Climate closes the places, not the spreadsheet.",
     },
@@ -293,7 +293,7 @@ window.PS_INSIGHTS = [
     readingTime: 5,
     author: { name: "Terranova Strategy", role: "Territorial strategy" },
     heroImage: {
-      src: "assets/images/Valencia%20flood%20V30%202024.jpg",
+      src: "assets/images/opt/Valencia%20flood%20V30%202024.webp",
       alt: "Muddy Turia river running beside the V-30 motorway in Valencia after the October 2024 flood",
       caption: "The river took the space the city uses. When the ravine fills, the metropolitan corridor is the floodplain.",
     },
@@ -370,7 +370,7 @@ window.PS_INSIGHTS = [
     readingTime: 5,
     author: { name: "Terranova Strategy", role: "Territorial strategy" },
     heroImage: {
-      src: "assets/images/Colombia%20earthquake%20Pereira%202026.jpg",
+      src: "assets/images/opt/Colombia%20earthquake%20Pereira%202026.webp",
       alt: "Collapsed building on a Pereira street, with rescue crews and residents on the rubble",
       caption: "The collapse is what the camera records. The operational failure is the corridor that no longer reaches the port.",
     },
@@ -392,7 +392,7 @@ window.PS_INSIGHTS = [
           "The same shock closed the inland roads of the Coffee Axis — Calarcá–Ibagué, Manizales–Fresno, the approaches to Pereira and Armenia — and buried access into San José del Palmar, at the epicentre. Tunnels and long bridges were taken out of ordinary use while they were inspected. One blocked point on a mountain road is enough. It closes the whole corridor.",
         ],
         image: {
-          src: "assets/graphics/colombia-earthquake-pereira-blocked-roads.jpg",
+          src: "assets/graphics/opt/colombia-earthquake-pereira-blocked-roads.webp",
           alt: "Copernicus damage map of Pereira showing destroyed and damaged buildings and blocked roads",
           caption: "Pereira a day after the shock: buildings marked destroyed or damaged, and roads already marked as blocked.",
         },
@@ -446,7 +446,7 @@ window.PS_INSIGHTS = [
     readingTime: 5,
     author: { name: "Terranova Strategy", role: "Territorial strategy" },
     heroImage: {
-      src: "assets/images/Danube%20Cernavoda%20power%20plant.jpg",
+      src: "assets/images/opt/Danube%20Cernavoda%20power%20plant.webp",
       alt: "Cernavodă nuclear power plant on its cooling canal, with exposed banks along the water",
       caption: "The plant sits on the water it needs to run. When the Danube falls, generation falls with it.",
     },
@@ -474,7 +474,7 @@ window.PS_INSIGHTS = [
         layout: "text",
         text: "The €5 billion is the 2018 German industrial-output loss on the Rhine — the only fully valued low-water season. It is the number Central Europe should plan against. 2022 was expected to exceed it. 2026 is already booking €1–2 billion in Germany in the third quarter, plus Hungary’s Paks curtailment of about 0.1% of GDP (in the order of €200 million over a few weeks) and about HUF 50 billion in extra power imports. The chart allocates that €5 billion scale across the sectors that actually pay a two-river year.",
         image: {
-          src: "assets/graphics/danube-rhine-low-water-losses.png",
+          src: "assets/graphics/opt/danube-rhine-low-water-losses.webp",
           alt: "Bar chart allocating a €5 billion Central European low-water season across industry, energy, freight and agriculture",
           caption: "€5 billion by sector. Industry takes the largest share because the river feeds the plant. Energy and freight are how the same low water arrives on the Danube.",
         },
@@ -489,7 +489,7 @@ window.PS_INSIGHTS = [
           "Agriculture is the smaller share of the euro total and a large share of the territory: irrigation bans, idle grain, a harvest that misses the export window. The operational question is the same as for a plant: which farm, mill and port sit on a river that cannot take the load.",
         ],
         image: {
-          src: "assets/images/Danube%20freight%20barge.jpg",
+          src: "assets/images/opt/Danube%20freight%20barge.webp",
           alt: "Tug and freight barge on the Danube at Brăila, Romania",
           caption: "The barge is the corridor. When draft falls, the same cargo needs more ships — or it does not move.",
         },
@@ -554,7 +554,7 @@ window.PS_INSIGHTS = [
         layout: "text-image",
         text: "The failure rarely stays on the peak. A loosening slope can pick up ice and debris, become a debris flow or a flash flood, and follow the torrent to the road, the rail and the settlement. That sequence is no longer theoretical: Piz Cengalo into Bondo in 2017; Fluchthorn in 2023; Piz Scerscen in 2024; the collapse above Blatten in 2025, prepared by rockfall from thawing high ground. What matters is not the volume on the face. It is the corridor the material uses, how long that corridor stays closed, and which sites cannot run without it.",
         image: {
-          src: "assets/images/territorial-disruption.jpg",
+          src: "assets/images/opt/territorial-disruption.webp",
           alt: "Settlement and river valley severely affected by a destructive debris flow",
           caption: "The cascade does not stop at the scarp. Rock, ice and water follow the torrent to the places the operation actually uses.",
         },
@@ -594,7 +594,7 @@ window.PS_INSIGHTS = [
     readingTime: 5,
     author: { name: "Terranova Strategy", role: "Territorial strategy" },
     heroImage: {
-      src: "assets/images/Wildfires%20France_2026.jpg",
+      src: "assets/images/opt/Wildfires%20France_2026.webp",
       alt: "Firefighters and engines in a Gironde settlement under smoke, with pine forest behind",
       caption: "The fire is fought in the pines. The exposure sits in the settlement at the forest edge.",
     },
@@ -661,7 +661,7 @@ window.PS_INSIGHTS = [
     readingTime: 4,
     author: { name: "Terranova Strategy", role: "Territorial strategy" },
     heroImage: {
-      src: "assets/images/Territorial%20strategy%20Japan.jpg",
+      src: "assets/images/opt/Territorial%20strategy%20Japan.webp",
       alt: "Aerial view of a coastal harbour, settlement and transport corridors",
       caption: "A supply chain is a sequence of territories. The route is now as strategic as the factory.",
     },
