@@ -1,6 +1,10 @@
 # Preferred public URLs are extensionless. Specific rules come first.
 # Host redirects such as www to the apex belong in Cloudflare Redirect Rules.
 # This file only accepts relative paths.
+# The Insights CMS only runs locally; keep its files unreachable on the live site.
+/cms                            /                       302
+/cms/*                          /                       302
+/cms-data/*                     /                       302
 /index.html                     /                       301
 /about.html                     /about                  301
 /exposure-assessment.html       /exposure-assessment    301

@@ -365,7 +365,7 @@ function walk(dir) {
     if (entry.name === "node_modules" || entry.name.startsWith(".")) continue;
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
-      if (entry.name === "assets" || entry.name === "documents" || entry.name === "includes") continue;
+      if (["assets", "documents", "includes", "cms", "cms-data"].includes(entry.name)) continue;
       walk(full);
     } else if (entry.name.endsWith(".html")) {
       bakeFooter(full);
