@@ -149,6 +149,25 @@
     return ROOT + path;
   }
 
+  var SIZES = {
+    wide: "(min-width: 900px) 67vw, 100vw",
+    half: "(min-width: 900px) 50vw, 100vw",
+    third: "(min-width: 900px) 33vw, 100vw",
+  };
+
+  function applyImageOptions(img, image, sizes) {
+    var focal = image && image.focal;
+    if (focal && isFinite(Number(focal.x)) && isFinite(Number(focal.y))) {
+      img.style.objectPosition = Number(focal.x) + "% " + Number(focal.y) + "%";
+    }
+    if (image && image.variants && image.variants.length) {
+      img.srcset = image.variants.map(function (v) {
+        return withRoot(v.src) + " " + Number(v.width) + "w";
+      }).join(", ");
+      img.sizes = sizes || SIZES.wide;
+    }
+  }
+
   function categoryLabel(id) {
     var found = CATEGORIES.filter(function (item) { return item.id === id; })[0];
     return found ? found.label : id;
@@ -378,6 +397,7 @@
     if (variant === "featured") img.setAttribute("fetchpriority", "high");
     img.width = variant === "featured" ? 1400 : 800;
     img.height = variant === "featured" ? 900 : 500;
+    applyImageOptions(img, cover, variant === "featured" ? SIZES.wide : SIZES.third);
     media.appendChild(img);
 
     var body = document.createElement("div");
@@ -761,7 +781,7 @@
   }
 
   function appendRichText(node, text) {
-    var re = /\[([^\]]+)\]\((https?:[^)\s]+)\)/g;
+    var re = /\[([^\]]+)\]\(((?:https?:|mailto:|\/)[^)\s]+)\)/g;
     var last = 0;
     var match;
     while ((match = re.exec(text))) {
@@ -788,13 +808,15 @@
     });
   }
 
-  function createFigure(image, mode) {
+  function createFigure(image, mode, sizes) {
     if (!image || !image.src) return null;
     var figure = document.createElement("figure");
     figure.className = "ed-figure ed-figure--" + (mode || image.mode || "contained");
+    if (image.fit === "contain") figure.classList.add("ed-figure--whole");
     var img = document.createElement("img");
     img.src = withRoot(image.src);
     img.alt = image.alt || "";
+    applyImageOptions(img, image, sizes);
     img.decoding = "async";
     img.loading = "lazy";
     figure.appendChild(img);
@@ -951,8 +973,8 @@
       if (section.title || section.text) wrap.appendChild(createProse(section));
       var pair = document.createElement("div");
       pair.className = "ed-pair";
-      var first = createFigure(section.image, "contained");
-      var second = createFigure(section.imageSecondary, "contained");
+      var first = createFigure(section.image, "contained", SIZES.third);
+      var second = createFigure(section.imageSecondary, "contained", SIZES.third);
       if (first) pair.appendChild(first);
       if (second) pair.appendChild(second);
       wrap.appendChild(pair);
@@ -1226,6 +1248,7 @@
         img.loading = "lazy";
         img.width = 1400;
         img.height = 875;
+        applyImageOptions(img, cover, SIZES.half);
         media.appendChild(img);
         leadLink.appendChild(media);
       }

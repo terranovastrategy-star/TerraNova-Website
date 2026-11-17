@@ -10003,7 +10003,8 @@ body:has(.offer-page) .site-header {
   max-height: min(32rem, 42vw);
 }
 
-.ed-figure img[src*="graphics/"] {
+.ed-figure img[src*="graphics/"],
+.ed-figure--whole img {
   object-fit: contain;
   background: var(--color-white);
 }

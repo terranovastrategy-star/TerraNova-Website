@@ -57,12 +57,31 @@ function paragraphs(value) {
 }
 
 function rich(text) {
-  return esc(text).replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2">$1</a>');
+  return esc(text).replace(/\[([^\]]+)\]\(((?:https?:|mailto:|\/)[^)\s]+)\)/g, '<a href="$2">$1</a>');
 }
 
 function prefix(rootPrefix, src) {
   if (!src || /^(https?:|\/|mailto:|tel:|#)/.test(src)) return src;
   return rootPrefix + src;
+}
+
+const SIZES = {
+  wide: "(min-width: 900px) 67vw, 100vw",
+  half: "(min-width: 900px) 50vw, 100vw",
+  third: "(min-width: 900px) 33vw, 100vw",
+};
+
+function imageAttrs(image, rootPrefix, sizes) {
+  let attrs = "";
+  const focal = image && image.focal;
+  if (focal && Number.isFinite(Number(focal.x)) && Number.isFinite(Number(focal.y))) {
+    attrs += ` style="object-position: ${Number(focal.x)}% ${Number(focal.y)}%"`;
+  }
+  if (image && Array.isArray(image.variants) && image.variants.length) {
+    const set = image.variants.map((v) => prefix(rootPrefix, v.src) + " " + Number(v.width) + "w").join(", ");
+    attrs += ` srcset="${esc(set)}" sizes="${sizes || SIZES.wide}"`;
+  }
+  return attrs;
 }
 
 function rank(item) {
@@ -82,8 +101,9 @@ function byRank(list) {
   });
 }
 
-function figure(image, rootPrefix, extra) {
+function figure(image, rootPrefix, extra, sizes) {
   if (!image || !image.src) return "";
+  const whole = image.fit === "contain" ? " ed-figure--whole" : "";
   const caption = image.caption ? esc(image.caption) : "";
   const credit = image.credit ? `<span class="ed-caption__credit">${esc(image.credit)}</span>` : "";
   const figcaption = caption || credit
@@ -91,7 +111,7 @@ function figure(image, rootPrefix, extra) {
     : "";
   const loading = extra === "ed-hero" ? "eager" : "lazy";
   const priority = extra === "ed-hero" ? ' fetchpriority="high"' : "";
-  return `<figure class="ed-figure ed-figure--contained${extra ? " " + extra : ""}"><img src="${esc(prefix(rootPrefix, image.src))}" alt="${esc(image.alt || "")}" decoding="async" loading="${loading}"${priority}>${figcaption}</figure>`;
+  return `<figure class="ed-figure ed-figure--contained${whole}${extra ? " " + extra : ""}"><img src="${esc(prefix(rootPrefix, image.src))}" alt="${esc(image.alt || "")}"${imageAttrs(image, rootPrefix, sizes)} decoding="async" loading="${loading}"${priority}>${figcaption}</figure>`;
 }
 
 function prose(section, rootPrefix) {
@@ -112,7 +132,7 @@ function sectionHtml(section, rootPrefix) {
   }
   let inner = prose(section, rootPrefix);
   if (layout === "two-images" || layout === "before-after") {
-    inner += `<div class="ed-pair">${figure(section.image, rootPrefix)}${figure(section.imageSecondary, rootPrefix)}</div>`;
+    inner += `<div class="ed-pair">${figure(section.image, rootPrefix, "", SIZES.third)}${figure(section.imageSecondary, rootPrefix, "", SIZES.third)}</div>`;
   } else if (section.image) {
     inner += figure(section.image, rootPrefix);
   }
@@ -176,7 +196,7 @@ function card(item, variant, rootPrefix) {
   const cta = featured
     ? `<span class="insight-featured__cta">Read the article ${ARROW}</span>`
     : `<span class="insight-card__arrow" aria-hidden="true">${ARROW}</span>`;
-  return `<article class="${featured ? "insight-featured" : "insight-card"}${variant === "regional" ? " insight-card--regional" : ""}"><a class="${featured ? "insight-featured__link" : "insight-card__link"}" href="/insights/${esc(item.slug)}"><div class="${featured ? "insight-featured__media" : "insight-card__media"}"><img src="${esc(prefix(rootPrefix, cover.src))}" alt="${esc(cover.alt || "")}" decoding="async" loading="${featured ? "eager" : "lazy"}"${featured ? ' fetchpriority="high"' : ""} width="${featured ? 1400 : 800}" height="${featured ? 900 : 500}"></div><div class="${featured ? "insight-featured__body" : "insight-card__body"}"><p class="${featured ? "insight-featured__category" : "insight-card__category"}">${esc(typeLabel(item))} · ${esc(categoryLabel(item.category))}</p><${titleTag}>${esc(item.title)}</${titleTag}><p class="${featured ? "insight-featured__excerpt" : "insight-card__excerpt"}">${esc(item.excerpt || item.deck || "")}</p><p class="${featured ? "insight-featured__meta" : "insight-card__meta"}">${esc(meta)}</p>${cta}</div></a></article>`;
+  return `<article class="${featured ? "insight-featured" : "insight-card"}${variant === "regional" ? " insight-card--regional" : ""}"><a class="${featured ? "insight-featured__link" : "insight-card__link"}" href="/insights/${esc(item.slug)}"><div class="${featured ? "insight-featured__media" : "insight-card__media"}"><img src="${esc(prefix(rootPrefix, cover.src))}" alt="${esc(cover.alt || "")}"${imageAttrs(cover, rootPrefix, featured ? SIZES.wide : SIZES.third)} decoding="async" loading="${featured ? "eager" : "lazy"}"${featured ? ' fetchpriority="high"' : ""} width="${featured ? 1400 : 800}" height="${featured ? 900 : 500}"></div><div class="${featured ? "insight-featured__body" : "insight-card__body"}"><p class="${featured ? "insight-featured__category" : "insight-card__category"}">${esc(typeLabel(item))} · ${esc(categoryLabel(item.category))}</p><${titleTag}>${esc(item.title)}</${titleTag}><p class="${featured ? "insight-featured__excerpt" : "insight-card__excerpt"}">${esc(item.excerpt || item.deck || "")}</p><p class="${featured ? "insight-featured__meta" : "insight-card__meta"}">${esc(meta)}</p>${cta}</div></a></article>`;
 }
 
 function homeBlock(ranked) {
@@ -185,7 +205,7 @@ function homeBlock(ranked) {
   const cover = lead.heroImage || lead.image || {};
   const deck = lead.excerpt || lead.deck || "";
   const list = more.map((item) => `<a class="home-insights__item" href="/insights/${esc(item.slug)}"><span>${esc(typeLabel(item))}</span><strong>${esc(item.title)}</strong></a>`).join("");
-  return `<article class="home-insights__lead"><a class="home-insights__lead-link" href="/insights/${esc(lead.slug)}"><figure class="home-insights__media"><img src="${esc(cover.src)}" alt="${esc(cover.alt || "")}" decoding="async" loading="lazy" width="1400" height="875"></figure><div class="home-insights__lead-copy"><p class="home-insights__type">${esc(typeLabel(lead))} · ${esc(categoryLabel(lead.category))}</p><h2>${esc(lead.title)}</h2>${deck ? `<p>${esc(deck)}</p>` : ""}</div></a></article><div class="home-insights__list">${list}</div>`;
+  return `<article class="home-insights__lead"><a class="home-insights__lead-link" href="/insights/${esc(lead.slug)}"><figure class="home-insights__media"><img src="${esc(cover.src)}" alt="${esc(cover.alt || "")}"${imageAttrs(cover, "", SIZES.half)} decoding="async" loading="lazy" width="1400" height="875"></figure><div class="home-insights__lead-copy"><p class="home-insights__type">${esc(typeLabel(lead))} · ${esc(categoryLabel(lead.category))}</p><h2>${esc(lead.title)}</h2>${deck ? `<p>${esc(deck)}</p>` : ""}</div></a></article><div class="home-insights__list">${list}</div>`;
 }
 
 function replaceBlock(html, pattern, replacement) {
@@ -208,17 +228,72 @@ function documentDescription(article) {
   return article.metaDescription || article.excerpt || article.deck || "";
 }
 
+const SITE_ORIGIN = "https://terranovastrategy.com";
+
+function siteFileExists(src) {
+  try {
+    return fs.existsSync(path.join(root, decodeURIComponent(src)));
+  } catch (err) {
+    return false;
+  }
+}
+
+/** Social cards prefer JPEG/PNG: an explicit socialImage, an upload's social copy, or the original beside an opt/ WebP. */
+function socialImage(article) {
+  const hero = article.heroImage || article.image || {};
+  let src = article.socialImage || hero.social;
+  if (!src && /\/opt\/[^/]+\.webp$/i.test(hero.src || "")) {
+    const base = hero.src.replace(/\/opt\/([^/]+)\.webp$/i, "/$1");
+    src = [".jpg", ".jpeg", ".png", ".webp"].map((ext) => base + ext).find(siteFileExists);
+  }
+  src = src || hero.src;
+  if (!src) return "";
+  return /^https?:/i.test(src) ? src : SITE_ORIGIN + "/" + String(src).replace(/^\/+/, "").replace(/ /g, "%20");
+}
+
+function articleJsonLd(article, desc, image) {
+  const canonical = SITE_ORIGIN + "/insights/" + article.slug;
+  const org = { "@type": "Organization", name: "Terranova Strategy", url: SITE_ORIGIN + "/" };
+  const data = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: article.title,
+    description: desc,
+    datePublished: article.date,
+    dateModified: article.updated || article.date,
+    image: image || undefined,
+    mainEntityOfPage: canonical,
+    author: Object.assign({}, org, { name: (article.author && article.author.name) || org.name }),
+    publisher: org,
+  };
+  return '<script type="application/ld+json" id="article-jsonld">\n' +
+    JSON.stringify(data, null, 2).replace(/</g, "\\u003c") + "\n  </script>";
+}
+
 function patchArticleHead(html, article) {
   const title = esc(documentTitle(article));
-  const desc = esc(documentDescription(article));
+  const rawDesc = documentDescription(article);
+  const desc = esc(rawDesc);
+  const canonical = SITE_ORIGIN + "/insights/" + article.slug;
+  const social = socialImage(article);
   html = html.replace(/<title>[\s\S]*?<\/title>/, "<title>" + title + "</title>");
   html = html.replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="' + desc + '">');
+  html = html.replace(/<link rel="canonical" href="[^"]*">/, '<link rel="canonical" href="' + canonical + '">');
   html = html.replace(/<meta property="og:title" content="[^"]*">/, '<meta property="og:title" content="' + title + '">');
   html = html.replace(/<meta property="og:description" content="[^"]*">/, '<meta property="og:description" content="' + desc + '">');
+  html = html.replace(/<meta property="og:url" content="[^"]*">/, '<meta property="og:url" content="' + canonical + '">');
+  if (social) {
+    html = html.replace(/<meta property="og:image" content="[^"]*">/, '<meta property="og:image" content="' + esc(social) + '">');
+  }
+  html = html.replace(/<script type="application\/ld\+json" id="article-jsonld">[\s\S]*?<\/script>/, articleJsonLd(article, rawDesc, social));
   const image = (article.heroImage || article.image || {}).src;
-  if (image && !html.includes('rel="preload" as="image"')) {
-    const href = "../" + String(image).replace(/ /g, "%20");
-    html = html.replace("</title>", '</title>\n  <link rel="preload" as="image" href="' + href + '">');
+  if (image) {
+    const preload = '<link rel="preload" as="image" href="' + esc("../" + String(image).replace(/ /g, "%20")) + '">';
+    if (/<link rel="preload" as="image" href="[^"]*">/.test(html)) {
+      html = html.replace(/<link rel="preload" as="image" href="[^"]*">/, preload);
+    } else {
+      html = html.replace("</title>", "</title>\n  " + preload);
+    }
   }
   return html;
 }

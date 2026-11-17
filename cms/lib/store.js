@@ -70,9 +70,26 @@ function sameContent(a, b) {
   return JSON.stringify(a) === JSON.stringify(b);
 }
 
+/** Content with empty optional fields removed, so editor scaffolding does not count as a change. */
+function comparable(value) {
+  if (Array.isArray(value)) {
+    const items = value.map(comparable).filter((item) => item !== undefined);
+    return items.length ? items : undefined;
+  }
+  if (value && typeof value === "object") {
+    const out = {};
+    for (const key of Object.keys(value).sort()) {
+      const next = comparable(value[key]);
+      if (next !== undefined) out[key] = next;
+    }
+    return Object.keys(out).length ? out : undefined;
+  }
+  return value === "" || value === null || value === false ? undefined : value;
+}
+
 function statusOf(record) {
   if (!record.published) return "draft";
-  return sameContent(record.draft, record.published) ? "published" : "changed";
+  return sameContent(comparable(record.draft), comparable(record.published)) ? "published" : "changed";
 }
 
 function listRecords() {
@@ -196,6 +213,7 @@ module.exports = {
   DATA,
   StoreError,
   addVersion,
+  comparable,
   createRecord,
   getRecord,
   getVersion,

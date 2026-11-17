@@ -94,27 +94,84 @@ function toContent(article, slugToId) {
   return content;
 }
 
-/** CMS content -> public article, resolving related ids to current slugs. */
+const INLINE_INSIGHT_LINK = /\[([^\]]+)\]\(insight:(in_[a-f0-9]{10})\)/g;
+const HREF_INSIGHT_LINK = /^insight:(in_[a-f0-9]{10})$/;
+const FALSE_IS_EMPTY = new Set(["pinned", "listingLead", "contactCta"]);
+
+/** Internal links are stored as insight:<id> and become /insights/<slug> on output. */
+function resolveLinks(value, idToSlug) {
+  if (typeof value === "string") {
+    const href = value.match(HREF_INSIGHT_LINK);
+    if (href) return idToSlug[href[1]] ? "/insights/" + idToSlug[href[1]] : "";
+    return value.replace(INLINE_INSIGHT_LINK, (all, label, id) =>
+      idToSlug[id] ? "[" + label + "](/insights/" + idToSlug[id] + ")" : label);
+  }
+  if (Array.isArray(value)) return value.map((item) => resolveLinks(item, idToSlug));
+  if (value && typeof value === "object") {
+    const out = {};
+    for (const name of Object.keys(value)) out[name] = resolveLinks(value[name], idToSlug);
+    return out;
+  }
+  return value;
+}
+
+/** Drops empty optional fields so editor scaffolding never reaches the public file. */
+function prune(value, name) {
+  if (Array.isArray(value)) {
+    const items = value.map((item) => prune(item)).filter((item) => item !== undefined);
+    return name === "text" ? items.filter((item) => item !== "") : items;
+  }
+  if (value && typeof value === "object") {
+    if (name === "focal" && Number(value.x) === 50 && Number(value.y) === 50) return undefined;
+    const out = {};
+    for (const key of Object.keys(value)) {
+      const next = prune(value[key], key);
+      if (next !== undefined) out[key] = next;
+    }
+    if ("src" in value && !out.src) return undefined;
+    if (name === "link" && !out.href) return undefined;
+    return Object.keys(out).length ? out : undefined;
+  }
+  if (value === "" || value === null || value === undefined) return undefined;
+  if (value === false && FALSE_IS_EMPTY.has(name)) return undefined;
+  if (name === "fit" && value === "cover") return undefined;
+  return value;
+}
+
+/** CMS content -> public article, resolving related ids and internal links to current slugs. */
 function toPublic(content, idToSlug, selfId) {
-  const article = clone(content);
+  const article = resolveLinks(clone(content), idToSlug);
   const ids = article.relatedIds || [];
   delete article.relatedIds;
   const slugs = ids
     .filter((id) => id !== selfId)
     .map((id) => idToSlug[id])
     .filter(Boolean);
-  if (slugs.length) article.relatedArticles = slugs;
-  return orderArticle(article);
+  const pruned = prune(article) || {};
+  if (slugs.length) pruned.relatedArticles = slugs;
+  return orderArticle(pruned);
+}
+
+/**
+ * Public catalog objects from published records. `override` swaps in one
+ * record's draft (or a version) as if it were published, for previews.
+ */
+function publicCatalog(records, override) {
+  const entries = records
+    .filter((record) => record.published || (override && record.id === override.id))
+    .sort((a, b) => a.order - b.order)
+    .map((record) => ({
+      id: record.id,
+      content: override && record.id === override.id ? override.content : record.published,
+    }));
+  const idToSlug = {};
+  for (const entry of entries) idToSlug[entry.id] = entry.content.slug;
+  return entries.map((entry) => toPublic(entry.content, idToSlug, entry.id));
 }
 
 /** Builds the public catalog text from published records only. */
 function buildCatalog(records, services, eol) {
-  const published = records
-    .filter((record) => record.published)
-    .sort((a, b) => a.order - b.order);
-  const idToSlug = {};
-  for (const record of published) idToSlug[record.id] = record.published.slug;
-  const insights = published.map((record) => toPublic(record.published, idToSlug, record.id));
+  const insights = publicCatalog(records);
   const text = HEADER +
     "window.PS_SERVICES = " + toLiteral(services) + ";\n\n" +
     "window.PS_INSIGHTS = " + toLiteral(insights) + ";\n";
@@ -161,6 +218,7 @@ module.exports = {
   evaluate,
   hash,
   orderArticle,
+  publicCatalog,
   readCatalogFile,
   toContent,
   toPublic,
