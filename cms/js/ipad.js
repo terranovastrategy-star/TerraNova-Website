@@ -28,6 +28,18 @@ export function shouldUseIpad() {
   return true;
 }
 
+function isIos() {
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
+
+export function runningAsApp() {
+  return navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
+}
+
+export function inSafariOnIos() {
+  return isIos() && !runningAsApp();
+}
+
 function emptyWorld() {
   return {
     records: {}, versions: {}, trash: {}, services: {}, state: {}, uploads: {},
@@ -575,14 +587,22 @@ function connectScreen(app) {
   },
   h("div", { class: "field" }, h("label", { class: "field__label" }, "GitHub token"), token),
   submit, error);
+  const install = h("div", { class: "install-steps" },
+    h("p", null, "Safari is only used to install the app. The app is the icon on your Home Screen. It stores drafts on the iPad and opens with Safari closed, including when you have no connection."),
+    h("ol", null,
+      h("li", null, "Tap the Share button in Safari."),
+      h("li", null, "Tap Add to Home Screen, then Add."),
+      h("li", null, "Open the Insights icon and paste the GitHub token there once. You do not stay logged in to Safari or to GitHub.")));
+  const inApp = runningAsApp();
   app.replaceChildren(h("div", { class: "auth" }, h("div", { class: "auth__card", style: { maxWidth: "460px" } },
     h("img", { src: "/assets/brand/terranova-logo.webp?v=4", alt: "Terranova Strategy" }),
-    h("h1", null, "Insights on this iPad"),
-    h("p", null, "Drafts stay on this iPad, so you can write on a plane. When you are online they sync to a private GitHub repository. Publish, then Go live, updates the website without the office computer."),
-    h("p", null, "Create a fine-grained token at GitHub for the private repository ", h("strong", null, CONTENT_OWNER + "/" + CONTENT_REPO), " only, with Contents and Actions set to read and write. The token never leaves this iPad."),
-    h("p", null, h("a", { href: "https://github.com/settings/personal-access-tokens/new", target: "_blank", rel: "noopener" }, "Create the token on GitHub")),
-    form)));
-  token.focus();
+    h("h1", null, inApp ? "Insights" : "Install Insights"),
+    inSafariOnIos() ? install : null,
+    inApp ? h("p", null, "Paste the token once. It stays in this app, not in the browser. After the insights download, you can write with no connection and with Safari closed.") : null,
+    !inSafariOnIos() ? h("p", null, "On the iPad, open this page in Safari and use Add to Home Screen. Then paste a fine-grained token for ", h("strong", null, CONTENT_OWNER + "/" + CONTENT_REPO), ", with Contents and Actions set to read and write.") : null,
+    !inSafariOnIos() ? h("p", null, h("a", { href: "https://github.com/settings/personal-access-tokens/new", target: "_blank", rel: "noopener" }, "Create the token on GitHub")) : null,
+    !inSafariOnIos() ? form : null)));
+  if (!inSafariOnIos()) token.focus();
 }
 
 export async function ipadBoot(app) {

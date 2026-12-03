@@ -1,5 +1,6 @@
 import { api } from "./api.js";
 import { session } from "./app.js";
+import { inSafariOnIos } from "./ipad.js";
 import {
   h, fill, btn, icon, toast, confirmDialog, statusBadge, relativeTime, formatDate, formatDateTime,
   TYPE_LABEL, CATEGORY_LABEL, assetUrl,
@@ -24,6 +25,7 @@ export async function renderDashboard(main) {
   }, options.map(([value, label]) => h("option", { value, selected: filters[key] === value }, label)));
 
   fill(main,
+    inSafariOnIos() ? h("div", { class: "banner" }, icon("info"), "You are still in Safari. Add Insights to the Home Screen and open that icon. The app keeps its own drafts and does not need Safari to stay open.") : null,
     session.ipad && meta.conflicts && meta.conflicts.length ? h("div", { class: "banner" }, icon("alert"), h("div", null,
       "These were also changed on the other device, so this iPad kept its own copy: ", meta.conflicts.join(", "), ". Open one and save it to make this the copy that syncs.")) : null,
     session.ipad && meta.offline ? h("div", { class: "banner" }, icon("info"), "You are offline. Drafts stay on this iPad until you are online and tap Download & sync.") : null,

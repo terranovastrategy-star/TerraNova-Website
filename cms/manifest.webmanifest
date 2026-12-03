@@ -2,6 +2,7 @@
   "name": "Terranova Insights",
   "short_name": "Insights",
   "description": "Write, preview and publish Terranova Strategy insights.",
+  "id": "/cms/",
   "start_url": "/cms/",
   "scope": "/cms/",
   "display": "standalone",

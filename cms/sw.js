@@ -1,7 +1,7 @@
 import { getBlob, getDoc } from "./js/ipad-db.js";
 import { previewHtml } from "./js/ipad-preview.js";
 
-const CACHE = "cms-ipad-1";
+const CACHE = "cms-ipad-2";
 const SHELL = [
   "/cms/",
   "/cms/index.html",
@@ -40,7 +40,11 @@ self.addEventListener("install", (event) => {
 });
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key)));
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener("fetch", (event) => {
@@ -54,21 +58,26 @@ async function ipadOn() {
   return Boolean(meta && meta.ipad && meta.token);
 }
 
+function isShell(url) {
+  return url.pathname.startsWith("/cms/") || url.pathname === "/cms" || url.pathname.startsWith("/css/") || url.pathname.startsWith("/js/") || url.pathname.startsWith("/assets/");
+}
+
 async function route(request, url) {
-  if (!(await ipadOn())) return fetch(request);
-  const article = url.pathname.match(/^\/insights\/__preview--(in_[a-f0-9]{10})\.html$/);
-  const listing = url.pathname.match(/^\/__preview-listing--(in_[a-f0-9]{10})\.html$/);
-  if (article) return previewHtml("article", article[1], url.searchParams);
-  if (listing) return previewHtml("listing", listing[1], url.searchParams);
-  if (url.pathname.startsWith("/assets/uploads/")) {
-    const blob = await getBlob(url.pathname.replace(/^\//, "").split("?")[0]);
-    if (blob) return new Response(blob, { headers: { "Content-Type": blob.type || "application/octet-stream" } });
+  if (await ipadOn()) {
+    const article = url.pathname.match(/^\/insights\/__preview--(in_[a-f0-9]{10})\.html$/);
+    const listing = url.pathname.match(/^\/__preview-listing--(in_[a-f0-9]{10})\.html$/);
+    if (article) return previewHtml("article", article[1], url.searchParams);
+    if (listing) return previewHtml("listing", listing[1], url.searchParams);
+    if (url.pathname.startsWith("/assets/uploads/")) {
+      const blob = await getBlob(url.pathname.replace(/^\//, "").split("?")[0]);
+      if (blob) return new Response(blob, { headers: { "Content-Type": blob.type || "application/octet-stream" } });
+    }
   }
   if (request.method !== "GET") return fetch(request);
   const cached = await caches.match(request, { ignoreSearch: true });
   try {
     const response = await fetch(request);
-    if (response.ok && (url.pathname.startsWith("/cms/") || url.pathname.startsWith("/css/") || url.pathname.startsWith("/js/") || url.pathname.startsWith("/assets/"))) {
+    if (response.ok && isShell(url)) {
       const cache = await caches.open(CACHE);
       cache.put(request, response.clone());
     }

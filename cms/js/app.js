@@ -14,9 +14,9 @@ let routing = false;
 async function boot() {
   if (shouldUseIpad()) {
     session.ipad = true;
+    await registerIpadWorker();
     const ready = await ipadBoot(app);
     if (!ready) return;
-    await registerIpadWorker();
     session.meta = await api.get("/meta");
     route();
     return;
