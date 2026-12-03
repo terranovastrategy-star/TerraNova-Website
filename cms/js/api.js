@@ -1,3 +1,5 @@
+import { ipadActive, ipadRequest } from "./ipad.js";
+
 export class ApiError extends Error {
   constructor(status, message, details) {
     super(message);
@@ -7,6 +9,13 @@ export class ApiError extends Error {
 }
 
 async function request(method, url, body) {
+  if (ipadActive()) {
+    try {
+      return await ipadRequest(method, url, body);
+    } catch (err) {
+      throw new ApiError(err.status || 0, err.message, err.details);
+    }
+  }
   const headers = { "X-Requested-With": "cms" };
   if (body !== undefined) headers["Content-Type"] = "application/json";
   let response;

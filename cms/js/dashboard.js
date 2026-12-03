@@ -24,13 +24,18 @@ export async function renderDashboard(main) {
   }, options.map(([value, label]) => h("option", { value, selected: filters[key] === value }, label)));
 
   fill(main,
+    session.ipad && meta.conflicts && meta.conflicts.length ? h("div", { class: "banner" }, icon("alert"), h("div", null,
+      "These were also changed on the other device, so this iPad kept its own copy: ", meta.conflicts.join(", "), ". Open one and save it to make this the copy that syncs.")) : null,
+    session.ipad && meta.offline ? h("div", { class: "banner" }, icon("info"), "You are offline. Drafts stay on this iPad until you are online and tap Download & sync.") : null,
     meta.drift ? h("div", { class: "banner" }, icon("alert"), h("div", null,
       h("strong", null, "js/insights-data.js was edited outside the CMS. "),
       "Those edits will be overwritten on the next publish. To bring them into the CMS instead, stop the CMS and run ",
       h("code", null, "node cms/cli.js import --force"), ".")) : null,
     h("div", { class: "page__head" },
       h("div", null, h("h1", null, "Insights"), h("p", null, "Create, edit, preview and publish the articles on terranovastrategy.com/insights.")),
-      btn("New insight", createInsight, { icon: "plus", variant: "primary" })),
+      h("div", { class: "btn-row" },
+        btn(session.ipad ? "Download & sync" : "Sync with iPad", syncNow, { icon: "refresh" }),
+        btn("New insight", createInsight, { icon: "plus", variant: "primary" }))),
     h("div", { class: "toolbar" },
       h("div", { class: "search" }, icon("search"), search),
       select("status", [["all", "All statuses"], ["published", "Published"], ["changed", "Unpublished changes"], ["draft", "Drafts"]]),
@@ -40,6 +45,21 @@ export async function renderDashboard(main) {
     stats,
     listHost);
   render();
+
+  async function syncNow() {
+    try {
+      const result = await api.post("/sync", {});
+      const bits = [];
+      if (result.pulled) bits.push(result.pulled + " updated from GitHub");
+      if (result.pushed) bits.push(result.pushed + " sent to GitHub");
+      if (result.conflicts && result.conflicts.length) bits.push("Kept the copy on this device for " + result.conflicts.join(", "));
+      if (result.workflowError) bits.push(result.workflowError);
+      toast(bits.join(". ") || "Already up to date.", { kind: "ok" });
+      location.reload();
+    } catch (err) {
+      toast(err.message, { kind: "error" });
+    }
+  }
 
   function visible() {
     const q = filters.q.trim().toLowerCase();

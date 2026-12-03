@@ -24,7 +24,7 @@ const { CATEGORIES, LAYOUTS, TYPES } = require("./lib/validate");
 const PORT = Number(process.env.CMS_PORT) || 8790;
 const HOST = "127.0.0.1";
 const ROOT = catalog.ROOT;
-const ADMIN_DIR = path.join(__dirname, "public");
+const ADMIN_DIR = __dirname;
 const ALLOWED_HOSTS = new Set([HOST + ":" + PORT, "localhost:" + PORT]);
 const BLOCKED_TOP = new Set(["cms", "cms-data", "node_modules", "docs", "presentation", "clients"]);
 const MAX_JSON = 2 * 1024 * 1024;
@@ -49,6 +49,7 @@ const TYPES_CONTENT = {
   ".txt": "text/plain; charset=utf-8",
   ".xml": "application/xml; charset=utf-8",
   ".pdf": "application/pdf",
+  ".webmanifest": "application/manifest+json",
 };
 
 const ADMIN_CSP = [
@@ -56,7 +57,7 @@ const ADMIN_CSP = [
   "img-src 'self' data: blob:",
   "style-src 'self' 'unsafe-inline'",
   "script-src 'self'",
-  "connect-src 'self'",
+  "connect-src 'self' https://api.github.com",
   "frame-src 'self'",
   "frame-ancestors 'none'",
   "base-uri 'none'",
@@ -159,9 +160,14 @@ function serveSite(req, res, pathname) {
 
 function serveAdmin(res, pathname) {
   const rel = pathname.replace(/^\/cms\/?/, "") || "index.html";
+  if (/^(server|cli)\.js$/.test(rel) || rel === "start-cms.cmd" || rel.startsWith("lib/") || rel.startsWith("github/")) {
+    return send(res, 404, "Not found");
+  }
   const file = resolveFile(ADMIN_DIR, "/" + rel);
   if (!file) return send(res, 404, "Not found");
-  serveFile(res, file, { "Content-Security-Policy": ADMIN_CSP, "X-Frame-Options": "DENY" });
+  const headers = { "Content-Security-Policy": ADMIN_CSP, "X-Frame-Options": "DENY" };
+  if (rel === "sw.js") headers["Service-Worker-Allowed"] = "/";
+  serveFile(res, file, headers);
 }
 
 function requireAuth(req) {
@@ -291,6 +297,8 @@ async function api(req, res, pathname, query) {
       const body = await readBody(req, MAX_JSON);
       return sendJson(res, 200, await git.goLive(body.message, body.files));
     }
+    case "POST /sync":
+      return sendJson(res, 200, await require("./lib/github-sync").sync());
     default:
       throw new HttpError(404, "Unknown API route.");
   }

@@ -1,0 +1,71 @@
+name: Publish insights
+
+on:
+  workflow_dispatch:
+    inputs:
+      message:
+        description: Commit message
+        required: false
+        default: Publish insights
+      slugs:
+        description: Article addresses whose date should update
+        required: false
+        default: ""
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout the private insight store
+        uses: actions/checkout@v4
+        with:
+          path: content
+
+      - name: Checkout the website
+        uses: actions/checkout@v4
+        with:
+          repository: terranovastrategy-star/TerraNova-Website
+          path: site
+          persist-credentials: false
+
+      - name: Use Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build the public pages
+        working-directory: content
+        env:
+          CMS_SITE_ROOT: ${{ github.workspace }}/site
+          CMS_DATA_DIR: ${{ github.workspace }}/content/data
+          CMS_TOUCHED_SLUGS: ${{ github.event.inputs.slugs }}
+        run: |
+          mkdir -p "$CMS_SITE_ROOT/assets/uploads"
+          if [ -d data/uploads ]; then cp -a data/uploads/. "$CMS_SITE_ROOT/assets/uploads/"; fi
+          node cms/cli.js publish-site
+
+      - name: Push the website
+        working-directory: site
+        env:
+          MSG: ${{ github.event.inputs.message || 'Publish insights' }}
+          DEPLOY_KEY: ${{ secrets.CMS_DEPLOY_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/cms_deploy
+          chmod 600 ~/.ssh/cms_deploy
+          export GIT_SSH_COMMAND="ssh -i ~/.ssh/cms_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+          git remote set-url origin git@github.com:terranovastrategy-star/TerraNova-Website.git
+          git config user.email "cms@terranovastrategy.com"
+          git config user.name "Insights CMS"
+          for path in js/insights-data.js insights.html insights index.html sitemap.xml _redirects assets/uploads \
+            about.html about contact.html contact exposure-assessment.html exposure-assessment \
+            disruption-response.html disruption-response territorial-recovery.html territorial-recovery \
+            privacy.html privacy legal.html legal studies/flood-exposure; do
+            if [ -e "$path" ]; then git add -A -- "$path"; fi
+          done
+          if git diff --cached --quiet; then
+            echo "No changes on the website."
+          else
+            printf '%s\n' "$MSG" | git commit -F -
+            git push
+          fi

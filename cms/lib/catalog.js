@@ -11,7 +11,9 @@ const vm = require("vm");
 const crypto = require("crypto");
 const { toLiteral } = require("./serialize");
 
-const ROOT = path.resolve(__dirname, "..", "..");
+const ROOT = process.env.CMS_SITE_ROOT
+  ? path.resolve(process.env.CMS_SITE_ROOT)
+  : path.resolve(__dirname, "..", "..");
 const CATALOG_FILE = path.join(ROOT, "js", "insights-data.js");
 
 const ARTICLE_KEYS = [

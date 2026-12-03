@@ -25,13 +25,15 @@ export async function openGoLive(onDone) {
   function render() {
     const nothing = !status.publishable.length && !status.unpushed.length;
     goBtn.disabled = nothing || !status.upstream;
-    goBtn.lastChild.textContent = status.publishable.length ? "Commit and push" : "Push";
+    goBtn.lastChild.textContent = status.ipad ? "Publish the website" : status.publishable.length ? "Commit and push" : "Push";
     fill(body,
       !status.upstream ? h("div", { class: "banner banner--error" }, icon("alert"), "This branch (" + status.branch + ") has no GitHub upstream to push to.") : null,
       nothing ? h("div", { class: "banner" }, icon("info"), "Everything is already live. Publish an insight first, then come back here.") : null,
       status.publishable.length ? [
-        h("p", null, "Publishing changed these files on this computer. Going live commits exactly these files and pushes them to ",
-          h("strong", null, status.upstream || "GitHub"), "; Cloudflare then updates the website within a minute or two."),
+        status.ipad
+          ? h("p", null, "This sends the published insights from this iPad to the private GitHub repository. GitHub rebuilds the pages and Cloudflare updates terranovastrategy.com. The office computer is not involved.")
+          : h("p", null, "Publishing changed these files on this computer. Going live commits exactly these files and pushes them to ",
+            h("strong", null, status.upstream || "GitHub"), "; Cloudflare then updates the website within a minute or two."),
         fileList(status.publishable),
         h("div", { class: "field", style: { marginTop: "1rem" } }, h("label", { class: "field__label" }, "Description of this update"), message),
       ] : null,

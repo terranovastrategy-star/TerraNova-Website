@@ -1,5 +1,6 @@
 import { api } from "./api.js";
 import { h, btn, icon, toast } from "./dom.js";
+import { ipadBoot, ipadDisconnect, markIpad, registerIpadWorker, shouldUseIpad } from "./ipad.js";
 import { renderDashboard } from "./dashboard.js";
 import { renderEditor } from "./editor.js";
 import { renderMediaPage } from "./images.js";
@@ -11,6 +12,16 @@ let teardown = null;
 let routing = false;
 
 async function boot() {
+  if (shouldUseIpad()) {
+    session.ipad = true;
+    const ready = await ipadBoot(app);
+    if (!ready) return;
+    await registerIpadWorker();
+    session.meta = await api.get("/meta");
+    route();
+    return;
+  }
+  await markIpad(false);
   let state;
   try {
     state = await api.get("/session");
@@ -72,7 +83,7 @@ export function shell(active) {
       h("a", { href: "#/", class: active === "insights" ? "is-active" : "" }, "Insights"),
       h("a", { href: "#/media", class: active === "media" ? "is-active" : "" }, "Media library")),
     h("div", { class: "topnav__spacer" }),
-    h("a", { class: "btn btn--small", href: "/insights", target: "_blank", rel: "noopener" }, icon("globe"), "Local site"),
+    h("a", { class: "btn btn--small", href: session.ipad ? "https://terranovastrategy.com/insights" : "/insights", target: "_blank", rel: "noopener" }, icon("globe"), session.ipad ? "Website" : "Local site"),
     goLive,
     btn("", logout, { icon: "logout", small: true, title: "Log out" }));
   const main = h("main", { class: "page" });
@@ -93,6 +104,11 @@ export function shell(active) {
 }
 
 async function logout() {
+  if (session.ipad) {
+    await ipadDisconnect();
+    location.reload();
+    return;
+  }
   await api.post("/logout").catch(() => {});
   location.hash = "";
   boot();
